@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go Get a Job - Erik Schütze</title>
+    <meta name="description" content="I missed a Crossplane role at Grafana because a chat app surfaced the posting after it had closed. So I built a small, Kubernetes-native watcher that reads company job boards directly and uses an LLM to filter for me while I focus on my actual job.">
+    <meta name="keywords" content="go-get-a-job, job search, Crossplane, Grafana, LLM, DeepSeek, Go, Kubernetes, CronJob, ntfy, SQLite, self-hosted">
+    <meta name="author" content="Erik Schütze">
+    <link rel="canonical" href="https://erik-schuetze.dev/blog/go-get-a-job/">
+    <!-- Social / preview meta -->
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Erik Schütze">
+    <meta property="og:title" content="Go Get a Job - Erik Schütze">
+    <meta property="og:description" content="A small, Kubernetes-native watcher that reads company job boards directly and uses an LLM to filter for me while I focus on my actual job.">
+    <meta property="og:url" content="https://erik-schuetze.dev/blog/go-get-a-job/">
+    <meta property="og:image" content="https://erik-schuetze.dev/assets/images/profile.jpg">
+    <meta property="article:published_time" content="2026-12-21">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Go Get a Job - Erik Schütze">
+    <meta name="twitter:description" content="A small, Kubernetes-native watcher that reads company job boards directly and uses an LLM to filter for me while I focus on my actual job.">
+    <meta name="twitter:image" content="https://erik-schuetze.dev/assets/images/profile.jpg">
+    <meta name="theme-color" content="#efdbbf">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/blog.css">
+
+    <!-- Standard favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/cloud-logo-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/images/cloud-logo-16.png">
+
+    <!-- Optional: fallback for older browsers -->
+    <link rel="shortcut icon" href="/assets/images/cloud-logo-32.png">
+
+    <script defer src="https://analytics.erik-schuetze.dev/script.js" data-website-id="b6f141d2-c98b-4c71-b454-7134e1a77831"></script>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="nav-brand">
+        <a href="/">Erik Schütze</a>
+      </div>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/blog/" class="active">Blog</a></li>
+        <li><a href="/about/">About</a></li>
+      </ul>
+    </nav>
+    <div class="blog-layout">
+      <div class="title-container">
+          <div class="content-shadow"></div>
+          <div class="content">
+              <h2 class="title">Go Get a Job</h2>
+              <p class="subtitle">A small Kubernetes-native watcher for the very few roles worth noticing.</p>
+              <div class="post-meta">
+                <a class="back-link" href="/blog/">&larr; Back to Blog</a>
+                <time class="post-date" datetime="2026-12-21">Dec 21, 2026</time>
+              </div>
+          </div>
+      </div>
+
+      <div class="content-container">
+        <div class="content-shadow"></div>
+        <div class="content">
+          <div class="article-heading">
+            <h2 class="section-heading">The role I missed</h2>
+            <img class="article-thumbnail" src="/blog/go-get-a-job/assets/thumb.webp" alt="A job-match notification for Grafana Labs" width="444" height="444" loading="lazy">
+          </div>
+          <p>
+            I like my current job. My favorite part of it is a Crossplane passion project, and luckily
+            I am back to working on it right now and enjoying it. For a while that was not the case:
+            there were other priorities I had to focus on, the Crossplane work got pushed out of my
+            tasks, and between that and the general workload I was not happy.
+          </p>
+          <p>
+            So I started looking around a bit, first on job boards, scrolling through the hundreds of postings.
+            One of the few companies I would seriously consider leaving for is <a href="https://grafana.com/" target="_blank">Grafana
+            Labs</a>. They had a platform engineering role working on Crossplane and infrastructure
+            as data. That is pretty much the intersection of everything I like doing at the moment, a
+            once-in-a-lifetime kind of fit for me.
+          </p>
+          <p>
+            Unfortunately, I found out about it after it was gone. What makes it worse is how I found out: I was
+            talking to a normal AI chat app, like Gemini or ChatGPT, and it surfaced the posting
+            from some cached or outdated result, which got my hopes up, until I realized it was no longer available.
+          </p>
+          <p>
+            That annoyed me enough to build something myself.
+          </p>
+
+          <div class="article-heading">
+            <h2 class="section-heading">What I actually wanted</h2>
+          </div>
+          <p>
+            I did not want to go job hunting. I like my job, and I want to stay focused on it. I
+            wanted AI to do the watching and filtering for me, so I do not have to keep worrying in
+            the back of my head about what fits me and whether I am missing something. The idea is
+            simple: watch the companies I care about, read their postings, and only tell me when
+            something is actually worth my time. Otherwise stay quiet.
+          </p>
+          <p>
+            As always, I wanted it minimal and Kubernetes-native. go-get-a-job is a small Go program
+            that runs as a CronJob on my cluster. The code is public. The list of companies I watch
+            and the profile I score against are in my private config, because that is the personal
+            part.
+          </p>
+          <p>
+            Now that I am back on Crossplane and happy at work, the search is not about leaving. It
+            only exists to catch rare, very personal finds like that Grafana role. Ideally before
+            they close.
+          </p>
+
+          <div class="article-heading">
+            <h2 class="section-heading">How it works</h2>
+          </div>
+          <p>
+            I vibe-coded the first version over a weekend and iterate on it every now and then. The
+            pipeline is simple:
+          </p>
+          <pre><code>company ATS boards ──▶ keyword filter ──▶ AI scorer ──▶ SQLite ──▶ ntfy
+ (read directly)        (free, skips      (DeepSeek)     (what I    (phone)
+                         obvious noise)                    saw)</code></pre>
+          <ul>
+            <li>It fetches every open posting from each company's own applicant tracking system,
+              using the public board API behind the careers page. No portal and no cache, so what
+              it sees is what is actually open.</li>
+            <li>A keyword filter throws out obvious noise before spending any expensive AI tokens on it.</li>
+            <li>The AI scorer reads the posting and my free-text profile and comes up with a
+              score, a short summary of what the job is, why it could fit, and the main gap.</li>
+            <li>SQLite remembers every posting it has ever seen, so the same job is never scored
+              or billed twice.</li>
+            <li>ntfy sends a push notification to my phone with the posting, an emoji to signify the score and the verdict.</li>
+          </ul>
+          <p>
+            There is no frontend and no login. Everything is configured through one YAML file:
+            sources, location rules, threshold, profile, prompt additions and the notification
+            topic. The whole thing runs in one CronJob, once a day.
+            The deployment is plain Kubernetes manifests: a CronJob, a ConfigMap, a PVC for the SQLite
+            file, a small ntfy deployment that can be reused by other apps and a NetworkPolicy. 
+            No Helm and no operator. 
+          </p>
+
+          <div class="article-heading">
+            <h2 class="section-heading">DeepSeek now, local later</h2>
+          </div>
+          <p>
+            Right now the scorer uses the DeepSeek API, which is cheap and pretty smart.
+            Since the client speaks the OpenAI-compatible API the LLM provider is just a config value. A
+            daily run over my short list does not cost much at all.
+          </p>
+          <p>
+            At some point I would like to run this fully local. I already run local LLM inference in
+            my homelab, and Qwen 4 35B would be more than enough for scoring a few postings a day.
+            That would also let me put much more exact, personally tailored data into the profile,
+            since the profile and my personal data is something I would rather keep entirely on my own hardware. 
+            For now DeepSeek is a good trade-off, as its cheap and easy to use, 
+            for a price that is cheaper than the electricity it would cost to run inference locally.
+          </p>
+
+          <div class="article-heading">
+            <h2 class="section-heading">Why keep it this small?</h2>
+          </div>
+          <p>
+            It would be easy to turn this into a dashboard, a web app, a database service and a
+            notification center. I do not want any of that. One YAML file, one SQLite file and one
+            daily CronJob do their job in the background.
+            The only interface I need is the push notification on my phone.
+          </p>
+          <p>
+            It runs on my own cluster, the code is on
+            <a href="https://github.com/Erik-Schuetze/go-get-a-job" target="_blank">GitHub</a>, feel free to check it out.
+            If you have a similar need, this project might be useful for you as well.
+          </p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
