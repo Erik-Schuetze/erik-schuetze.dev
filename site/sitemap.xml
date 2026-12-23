@@ -41,6 +41,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://erik-schuetze.dev/blog/local-inference/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://erik-schuetze.dev/blog/peak-food-cheatsheet/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
