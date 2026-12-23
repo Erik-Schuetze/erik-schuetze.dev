@@ -66,6 +66,13 @@
     filter: brightness(0) saturate(100%) invert(10%) sepia(94%) saturate(5589%) hue-rotate(352deg) brightness(95%) contrast(97%) drop-shadow(1px 1px 0px #000);
 }
 
+.section-note {
+    margin: 0 0 1.6rem;
+    font-size: 0.9rem;
+    color: #555;
+    text-align: center;
+}
+
 .injury {
     filter: brightness(0) saturate(100%) invert(34%) sepia(74%) saturate(1871%) hue-rotate(358deg) brightness(97%) contrast(101%) drop-shadow(1px 1px 0px #000);
 }
