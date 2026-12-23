@@ -6,9 +6,9 @@ on:
       - main
     paths:
       - 'site/**/*.html'
-  pull_request:
-    paths:
-      - 'site/**/*.html'
+
+permissions:
+  contents: read
 
 jobs:
   generate-sitemap:
@@ -18,9 +18,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Generate Sitemap
         run: |
